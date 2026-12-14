@@ -1,7 +1,5 @@
 import customtkinter as ctk
-
 ctk.set_appearance_mode('dark')
-
 BG = '#0b0d13'
 PANEL = '#12151e'
 PANEL_BORDER = '#1f2432'
@@ -17,39 +15,31 @@ DANGER = '#2a161c'
 DANGER_HOVER = '#3a1d24'
 DANGER_TEXT = '#ff6b6b'
 MUTED = '#8b90a3'
-
 window = ctk.CTk()
 window.title('Калькулятор')
 window.geometry('340x560')
 window.resizable(False, False)
 window.configure(fg_color=BG)
-
 display_var = ctk.StringVar(value='0')
 expr_var = ctk.StringVar(value='')
 just_calculated = False
 display_fonts = {}
 key_buttons = {}
-
 panel = ctk.CTkFrame(window, fg_color=PANEL, corner_radius=18, border_width=1, border_color=PANEL_BORDER)
 panel.pack(fill='x', padx=16, pady=(16, 10))
-
 expr_label = ctk.CTkLabel(panel, textvariable=expr_var, anchor='e', font=ctk.CTkFont(family='Segoe UI', size=13), text_color=MUTED)
 expr_label.pack(fill='x', padx=16, pady=(12, 0))
-
 result_label = ctk.CTkLabel(panel, textvariable=display_var, anchor='e', font=ctk.CTkFont(family='Segoe UI', size=40, weight='bold'), text_color=DIGIT_TEXT)
 result_label.pack(fill='x', padx=16, pady=(2, 14))
-
 keypad = ctk.CTkFrame(window, fg_color='transparent')
 keypad.pack(fill='both', expand=True, padx=12, pady=(4, 6))
 keypad.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform='col')
 keypad.grid_rowconfigure((0, 1, 2, 3, 4), weight=1, uniform='row')
-
 def get_last_number(text):
     for op in '+-*/':
         text = text.replace(op, ' ')
     parts = text.split()
     return parts[-1] if parts else ''
-
 def set_display(text):
     display_var.set(text)
     n = len(text)
@@ -57,7 +47,6 @@ def set_display(text):
     if size not in display_fonts:
         display_fonts[size] = ctk.CTkFont(family='Segoe UI', size=size, weight='bold')
     result_label.configure(font=display_fonts[size], text_color=DANGER_TEXT if text == 'Ошибка' else DIGIT_TEXT)
-
 def press(ch):
     global just_calculated
     current = display_var.get()
@@ -90,7 +79,6 @@ def press(ch):
     elif ch.isdigit() and last == '0':
         current = current[:-1]
     set_display(current + ch)
-
 def calculate():
     global just_calculated
     expr = display_var.get().rstrip('+-*/')
@@ -110,13 +98,11 @@ def calculate():
     except Exception:
         expr_var.set('')
         set_display('Ошибка')
-
 def clear_display():
     global just_calculated
     just_calculated = False
     expr_var.set('')
     set_display('0')
-
 def backspace():
     global just_calculated
     just_calculated = False
@@ -127,7 +113,6 @@ def backspace():
         return
     text = text[:-1]
     set_display(text if text not in ('', '-') else '0')
-
 def activate(symbol):
     if symbol in key_buttons:
         btn, base, hover = key_buttons[symbol]
@@ -141,7 +126,6 @@ def activate(symbol):
         calculate()
     else:
         press(symbol)
-
 buttons = [
     [('C', 'clear'), ('←', 'util'), ('.', 'digit'), ('/', 'op')],
     [('7', 'digit'), ('8', 'digit'), ('9', 'digit'), ('*', 'op')],
@@ -149,7 +133,6 @@ buttons = [
     [('1', 'digit'), ('2', 'digit'), ('3', 'digit'), ('+', 'op')],
     [('0', 'digit-wide'), ('=', 'eq-wide')]
 ]
-
 styles = {
     'digit': (DIGIT, DIGIT_HOVER, DIGIT_TEXT, 22),
     'op': (OP, OP_HOVER, '#ffffff', 24),
@@ -157,9 +140,7 @@ styles = {
     'clear': (DANGER, DANGER_HOVER, DANGER_TEXT, 18),
     'util': (DIGIT, DIGIT_HOVER, '#aab0c5', 20)
 }
-
 label_map = {'*': '×', '/': '÷', '-': '−'}
-
 for row, line in enumerate(buttons):
     col = 0
     for symbol, kind in line:
@@ -170,10 +151,8 @@ for row, line in enumerate(buttons):
         btn.grid(row=row, column=col, columnspan=span, sticky='nsew', padx=5, pady=5)
         key_buttons[symbol] = (btn, fg, hover)
         col += span
-
 hint = ctk.CTkLabel(window, text='Enter — посчитать   ·   Esc — сброс   ·   Backspace — стереть', font=ctk.CTkFont(family='Segoe UI', size=11), text_color='#6b7186')
 hint.pack(pady=(0, 10))
-
 def key_press(event):
     if event.keysym == 'BackSpace':
         activate('←')
@@ -189,7 +168,6 @@ def key_press(event):
         activate(event.char)
     elif event.char == ',':
         activate('.')
-
 window.bind('<Key>', key_press)
 set_display('0')
 window.mainloop()
